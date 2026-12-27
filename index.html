@@ -1389,7 +1389,6 @@
       async function seedMissing() {
         const existing = new Set(friends.map(f => baseKey(f.month, f.day, f.name)));
         for (const [m, d, name, batch] of PRESEED) {
-          if (!existing.has(baseKey(m, d, name))) {
           const key = baseKey(m, d, name);
           if (!existing.has(key)) {
             const id = `seed-${m}-${d}-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -1398,16 +1397,8 @@
           }
         }
         friends = (await dbAll()).map(normalizeFriend);
-
-        await openDB();
-        friends = (await dbAll()).map(normalizeFriend);
-        if (!friends.length) await seedMissing();
-        else await migrateOnce();
-        if (friends.length) await migrateOnce();
-        await seedMissing();
-
-        updateNotifUI();
-        render();
+      }
+       
 
       function getTodayLocal() {
         const n = new Date();
@@ -2120,8 +2111,8 @@
 
         await openDB();
         friends = (await dbAll()).map(normalizeFriend);
-        if (!friends.length) await seedMissing();
-        else await migrateOnce();
+        if (friends.length) await migrateOnce();
+        await seedMissing();
 
         updateNotifUI();
         render();
